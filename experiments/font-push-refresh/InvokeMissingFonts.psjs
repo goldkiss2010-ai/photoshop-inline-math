@@ -1,0 +1,10 @@
+const { core } = require("photoshop");
+
+// Experimental: menu ID observed on the tested Photoshop build.
+try {
+    const commandID = 9087;
+    const result = await core.performMenuCommand({ commandID });
+    await core.showAlert({ message: JSON.stringify(result, null, 2) });
+} catch (e) {
+    await core.showAlert({ message: String(e) });
+}
