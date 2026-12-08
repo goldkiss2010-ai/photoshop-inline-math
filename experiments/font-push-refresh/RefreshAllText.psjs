@@ -1,0 +1,45 @@
+const { app, core, constants } = require("photoshop");
+
+// UNTESTED UXP port. Do not assume equivalence to the JSX version.
+let processed = 0;
+const failed = [];
+try {
+    if (app.documents.length !== 1) {
+        throw new Error("Open only the test PSD.");
+    }
+    const doc = app.activeDocument;
+    const original = Array.from(doc.activeLayers);
+    const targets = [];
+    function collect(layers) {
+        for (const layer of layers) {
+            if (layer.kind === constants.LayerKind.GROUP) {
+                collect(layer.layers);
+            } else if (layer.kind === constants.LayerKind.TEXT) {
+                targets.push(layer);
+            }
+        }
+    }
+    collect(doc.layers);
+    await core.executeAsModal(async () => {
+        try {
+            for (const layer of targets) {
+                try {
+                    doc.activeLayers = [layer];
+                    const content = layer.textItem.contents;
+                    layer.textItem.contents = content;
+                    processed++;
+                } catch (e) {
+                    failed.push(layer.name + ": " + e.message);
+                }
+            }
+        } finally {
+            doc.activeLayers = original;
+        }
+    }, { commandName: "Paper Math Refresh Text" });
+    await core.showAlert({
+        message: "Processed: " + processed +
+            "\nFailed: " + failed.length + "\n" + failed.join("\n")
+    });
+} catch (e) {
+    await core.showAlert({ message: String(e) });
+}
