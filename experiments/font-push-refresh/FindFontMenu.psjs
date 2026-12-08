@@ -1,0 +1,23 @@
+const { action, core } = require("photoshop");
+try {
+    const [result] = await action.batchPlay([{
+        _obj: "get",
+        _target: [
+            { _property: "menuBarInfo" },
+            { _ref: "application", _enum: "ordinal", _value: "targetEnum" }
+        ]
+    }], {});
+    const found = [];
+    function walk(node, path = "") {
+        const name = node.name || "";
+        const current = path + "/" + name;
+        if (/font|フォント|書体/i.test(name)) {
+            found.push(current + " : " + node.command);
+        }
+        for (const child of node.submenu || []) walk(child, current);
+    }
+    walk(result.menuBarInfo);
+    await core.showAlert({ message: found.join("\n") || "No matching menus" });
+} catch (e) {
+    await core.showAlert({ message: String(e) });
+}
