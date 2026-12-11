@@ -37,6 +37,12 @@
     p{margin:.6rem 0 1rem}
     .lead{font-size:1.07rem;line-height:1.95;max-width:42em}
     .small{font-size:.87rem;color:var(--muted)}
+    .preview-warning{margin:1.3rem 0 2rem;padding:1.25rem 1.4rem;background:#fff2df;border:2px solid #a34b18;border-radius:4px;color:#50280f;break-inside:avoid}
+    .preview-warning h2{font-size:clamp(1.35rem,2.8vw,1.8rem);margin:.3rem 0 .8rem;color:#792e0c}
+    .preview-warning p{margin:.65rem 0}
+    .preview-warning .warning-kicker{font-size:.78rem;font-weight:750;letter-spacing:.06em;margin:0;color:#792e0c}
+    .preview-warning .warning-date{font-size:.83rem;margin-bottom:0}
+    .preview-warning a{color:#792e0c}
     .intro-example{margin:1.6rem 0 0;padding:1.1rem 1.4rem;border-left:3px solid var(--accent);background:var(--soft)}
     .intro-example p{margin:.3rem 0}
     .label{display:inline-block;min-width:4.8rem;font-size:.78rem;color:var(--muted);vertical-align:middle}
@@ -109,6 +115,14 @@
     <main id="main">
       <p class="eyebrow">WINDOWS PREVIEW · 0.8.2</p>
       <h1>ダウンロードと使い方</h1>
+      <aside class="preview-warning" aria-labelledby="preview-warning-heading">
+        <p class="warning-kicker">IMPORTANT / 実験的プレビュー版</p>
+        <h2 id="preview-warning-heading">混植の安定性は保証できません</h2>
+        <p><strong>現在配布しているPaper Mathは安定版ではありません。重要な制作物や納品物への使用は推奨しません。</strong></p>
+        <p>関連する実機検証では、本文の書体変更やコピー・貼り付けによって数式が表示されなくなり、生成フォントを再指定すると本文が非表示になる場合がありました。フォント認識にはアプリの完全再起動が必要になることもあります。現行配布版のすべての変換経路での再現は未確認ですが、自動フォールバックやクリップボードに依存する混植は安定仕様として保証できません。</p>
+        <p><strong>実験・評価用としてお使いください。</strong> 元のPSDとLaTeX原稿、対応するOTF・対応表を別途保存し、複製したPSDで変換・復元・書体変更・再オープン後の表示を確認してください。</p>
+        <p class="warning-date">2026年12月11日追記 · <a href="https://github.com/goldkiss2010-ai/photoshop-inline-math/blob/main/docs/KNOWN_LIMITATIONS.md">既知の制約</a></p>
+      </aside>
       <p class="lead">LaTeXの数式を、Photoshopの本文へ文字として組み込みます。<br>同じテキストレイヤーのまま、数式をLaTeXへ戻して編集できます。</p>
       <p>制作物ごとに数式用フォントを作り、必要な式を追加して使います。通常利用にGit・Node.js・UXP Developer Toolは必要ありません。</p>
       <div class="intro-example">
@@ -119,7 +133,8 @@
       <section id="download" aria-labelledby="download-heading" data-release-tag="v0.8.2-preview.1">
         <h2 id="download-heading"><span class="number">01</span>ダウンロード</h2>
         <div class="download">
-          <p class="download-title">Paper Math for Photoshop / Windowsプレビュー</p>
+          <p class="download-title">Paper Math for Photoshop / 実験的Windowsプレビュー</p>
+          <p><strong>安定版ではありません。<a href="#preview-warning-heading">混植に関する重要な注意事項</a>を必ずご確認ください。</strong></p>
           <p class="download-status" id="release-status" role="status">配布ページで公開状況をご確認ください。公開済みの場合は、Assetsから下の名前のZIPを選びます。</p>
           <div class="actions">
             <a class="button" id="download-link" href="https://github.com/goldkiss2010-ai/photoshop-inline-math/releases">配布ページを開く</a>
@@ -289,7 +304,7 @@ formula = "$x_i^2$"
             return;
           }
           link.href = zip;
-          link.textContent = 'Windows版をダウンロード';
+          link.textContent = '実験版をダウンロード';
           status.textContent = '0.8.2 / Windows Preview 1 · ZIPをすべて展開してからお使いください。';
           const checksum = assetUrl(release.assets.find(asset => asset.name === 'SHA256SUMS.txt'), 'SHA256SUMS.txt');
           if (checksum) {
