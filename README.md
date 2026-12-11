@@ -8,6 +8,69 @@ Paper Math turns LaTeX expressions into individual OpenType glyphs for native Ph
 
 **Windowsプレビュー / 0.8.2。** Windows 10・Photoshop 27.4.0で、CCX導入、UDTを使わない起動、配布ZIPを別フォルダーへ展開したセットアップ・起動・変換／復元について成功報告があります。別PCでの初回導入確認はこれからです。
 
+## 重要：My Type Foundryとの連携と混植の設計方針（2026-12-11）
+
+> **数式をグリフとして生成できることと、本文との混植を保証できることは別の問題である。**
+>
+> Photoshopへの貼り付けにおいて、欠落グリフの自動補完やクリップボードの書式継承を正式な混植仕様にしない。Paper Mathの今後の重要な役割は、[My Type Foundry](https://github.com/goldkiss2010-ai/my-type-foundry) が生成した数式フォントを、Photoshopのテキストレイヤー内の該当文字範囲に明示的に適用することである。
+
+### 実機検証で判明したこと
+
+2026年12月11日、Windows上で My Type Foundry の `zerokara v001 PUA-A Liga`（STIX Two Math / Formel 0.4.1、収録式 `$x^2+y^2# Paper Math for Photoshop
+
+LaTeXの数式を、Photoshopの本文へ文字として組み込むプラグインです。数式を1つのフォントグリフに変換し、同じテキストレイヤー上でLaTeXへ戻して編集できます。
+
+制作物ごとに数式フォントを作り、使う式を少しずつ追加します。一度割り当てた文字コードと数式の対応を保持し、フォントと対応表を制作物のアセットとして管理します。
+
+Paper Math turns LaTeX expressions into individual OpenType glyphs for native Photoshop text, with a persistent LaTeX/PUA mapping for reverse conversion.
+
+**Windowsプレビュー / 0.8.2。** Windows 10・Photoshop 27.4.0で、CCX導入、UDTを使わない起動、配布ZIPを別フォルダーへ展開したセットアップ・起動・変換／復元について成功報告があります。別PCでの初回導入確認はこれからです。
+
+ と `$a+b=c# Paper Math for Photoshop
+
+LaTeXの数式を、Photoshopの本文へ文字として組み込むプラグインです。数式を1つのフォントグリフに変換し、同じテキストレイヤー上でLaTeXへ戻して編集できます。
+
+制作物ごとに数式フォントを作り、使う式を少しずつ追加します。一度割り当てた文字コードと数式の対応を保持し、フォントと対応表を制作物のアセットとして管理します。
+
+Paper Math turns LaTeX expressions into individual OpenType glyphs for native Photoshop text, with a persistent LaTeX/PUA mapping for reverse conversion.
+
+**Windowsプレビュー / 0.8.2。** Windows 10・Photoshop 27.4.0で、CCX導入、UDTを使わない起動、配布ZIPを別フォルダーへ展開したセットアップ・起動・変換／復元について成功報告があります。別PCでの初回導入確認はこれからです。
+
+）を用いて検証した。
+
+| 条件 | 観察結果 |
+| --- | --- |
+| ブラウザでOTFをFontFace APIから直接読み込む | 数式が表示された |
+| Windowsに登録したフォントを起動中のブラウザで指定 | 欠字が発生。ブラウザの全ウィンドウを終了して再起動すると表示された |
+| PhotoshopへPUA原稿をプレーンテキストとして貼り付け | 本文と数式が同時に表示される場合があった |
+| Photoshopの本文の一部を欧文フォントへ変更 | 数式が表示されなくなった。生成フォントを再指定すると数式だけが復帰し、他の文字が非表示になる場合があった |
+| 欠落グリフの保護を無効化 | 数式の自動保持が失われた |
+| 検証用HTMLからプレーン／リッチテキストをコピー | 安定した混植には至らず、テキストツールの選択書体に依存するように見えた |
+
+初回貼り付け時に混植できても、その後の書体変更で状態が崩れ、原稿の再コピーが必要になるケースがあった。ただし、クリップボード内部の文字コードが破損したことまでは確認していない。フォールバックの選択規則やブラウザの内部キャッシュ機構も未特定である。この検証は特定のWindows／Photoshop／ブラウザ環境での観察であり、全環境での不可能性を示すものではない。
+
+### 今後の責務分離（未実装の連携方針）
+
+My Type Foundry を数式の組版・編集・コレクション・OTF生成・PUA符号化およびLaTeX復元の中心とする。Paper MathはPhotoshop固有の接続層として、本文と数式を同じネイティブテキストレイヤー内で安定して混植するための書体適用を担当する。
+
+- インストール済みの対象OTF（ファミリー名・PostScript名・版）を明示的に選択する。
+- 対象原稿のPUA数式範囲を検出し、数式範囲だけに対象フォントを割り当てる。既存の本文書体、サイズ、色、段落書式などは維持する。
+- 補助平面PUA-A（U+F0000〜U+FFFFD）はUTF-16のサロゲートペアを使う。既存Paper MathのBMP前提をそのまま流用せず、範囲をUTF-16単位で計算する。Liga方式では合字列を途中で分割しない。未知のPUAや別用途のPUAを無条件に対象としない。
+- 既存の [text_ranges.js](photoshop/uxp-panel/text_ranges.js) にある `textStyleRange` / `paragraphStyleRange` の射影と `fontPostScriptName` / `fontName` の明示指定を出発点とする。適用後に書体範囲を読み戻して検証し、不正な範囲やフォント欠落時には安全に中止する。
+- フォントの生成・更新直後はアプリの完全再起動が必要な場合がある。既存のフォント更新実験とは切り分けて扱う。
+
+新しい接続モードにTeX環境・組版エンジン・フォント生成サーバーを重複して持たせる必要は原則ない。従来のPaper Mathの単独動作を廃止する決定ではなく、外部フォントを使う連携モードの設計方針である。
+
+### 連携モードの成立条件（今後の実機検証）
+
+- 欠落グリフの保護を無効にしても、和文・欧文と複数の数式が同じテキストレイヤーに表示される。
+- 数式以外の本文書体を変更しても、数式の割り当てと表示が維持される。
+- PUA-A Ligaの合字が正しく形成され、コピー・貼り付け・PSD保存と再オープン後も保持される。
+- 原稿をMy Type Foundryへ戻し、元のLaTeXを復元できる。
+- フォント未導入、版不一致、未知のPUA、補助平面文字を含む原稿に対して本文を破壊しない。
+
+**混植は付加機能ではなく、プロジェクトの成立条件である。** SVG出力の充実だけでは、数式を本文と一緒に編集し、文章の流れに従って移動させるという当初の目的を代替できない。これらの成立条件を優先して検証する。
+
 ## はじめる
 
 利用者向けの[HTMLマニュアル](https://goldkiss2010-ai.github.io/photoshop-inline-math/)を公開しています。ダウンロード、初回設定、普段の起動、数式の変換・復元、制作データの保管を一つのページにまとめています。
@@ -46,7 +109,7 @@ Paper Math turns LaTeX expressions into individual OpenType glyphs for native Ph
 - 約36,000文字のコード混在原稿の往復とPSD再オープンについて実機成功報告があります。すべての長文・書式・環境の保証ではありません。
 - 数式内の改行・元の区切り記号・変換前の数式書式の完全復元、ZIPの自動読み込み、他アプリとの相互編集は現在の対象外です。
 - 絵文字や一部の拡張漢字など、BMP外の文字を含むテキストレイヤーは未対応です。
-- Photoshopを使わない方向けの**ブラウザ版は開発中**です。現時点ではPhotoshop版との制作フォントの共有・相互追加には対応していません。ブラウザ試作・Illustrator版・過去の実験は、このPhotoshop専用リポジトリには含めません。
+- 独立したブラウザ版 [My Type Foundry](https://github.com/goldkiss2010-ai/my-type-foundry) は開発中です。現行のPhotoshop版との制作フォントの共有・相互追加にはまだ対応していません。今後の書体適用による連携方針は上記「重要」節を参照してください。ブラウザ本体・Illustrator版・過去の実験は、このPhotoshop専用リポジトリには含めません。
 
 入力例は[混在サンプル](examples/math-input/README.md)、対応範囲は[既知の制約](docs/KNOWN_LIMITATIONS.md)、困ったときは[トラブル対処](docs/TROUBLESHOOTING.md)を参照してください。技術的な詳細は[現行仕様](docs/CURRENT_SPEC.md)、[フォント管理](docs/PROJECT_FONT_MANAGEMENT.md)、[検証状況](docs/TESTING.md)にまとめています。
 
